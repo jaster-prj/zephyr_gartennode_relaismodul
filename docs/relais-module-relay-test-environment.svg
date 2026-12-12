@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="1170" viewBox="0 0 1460 1170" role="img" aria-labelledby="title desc">
+  <title id="title">Relais module relay-contact behavior and test paths</title>
+  <desc id="desc">The six Relais module outputs support Normal, Stay OPEN, and Stay CLOSE contact modes in both native-sim and QEMU. NativeSimAdapter mediates all dashboard interaction with the pure RelayBehavior model.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5 0 10z" fill="#334155"/></marker>
+    <style>
+      text{font-family:Inter,"Segoe UI",Arial,sans-serif;fill:#172033}.title{font-size:29px;font-weight:700}.head{font-size:21px;font-weight:700}.participant{font-size:15px;font-weight:700}.msg{font-size:13px}.small{font-size:13px;fill:#475569}.lifeline{stroke:#94a3b8;stroke-width:1.5;stroke-dasharray:6 6}.message{stroke:#334155;stroke-width:2;marker-end:url(#arrow)}.back{stroke:#15803d;stroke-width:2;marker-end:url(#arrow)}.panel{stroke-width:2;rx:16}
+    </style>
+  </defs>
+  <rect width="1460" height="1170" fill="#f8fafc"/>
+  <text x="730" y="42" text-anchor="middle" class="title">Relais module · six relay contact models and test paths</text>
+  <rect x="35" y="65" width="1390" height="125" class="panel" fill="#dbeafe" stroke="#60a5fa"/>
+  <text x="60" y="97" class="head">Six independent channels · Normal | Stay OPEN | Stay CLOSE</text>
+  <text x="60" y="128" class="msg">Normal: contact follows the commanded relay output · Stay OPEN: contact remains open · Stay CLOSE: contact remains closed</text>
+  <text x="60" y="158" class="msg">These are logical contact outcomes only. Neither simulation models 230 VAC, load current, or electrical safety.</text>
+
+  <rect x="35" y="210" width="1390" height="405" class="panel" fill="#eff6ff" stroke="#38bdf8"/>
+  <text x="730" y="244" text-anchor="middle" class="head">native-sim · NativeSimAdapter controls RelayBehavior</text>
+  <rect x="65" y="260" width="200" height="45" rx="8" fill="#fff" stroke="#94a3b8"/><text x="165" y="288" text-anchor="middle" class="participant">Dashboard / MQTT</text>
+  <rect x="335" y="260" width="220" height="45" rx="8" fill="#fff" stroke="#94a3b8"/><text x="445" y="288" text-anchor="middle" class="participant">NativeSimAdapter</text>
+  <rect x="625" y="260" width="220" height="45" rx="8" fill="#fff" stroke="#94a3b8"/><text x="735" y="288" text-anchor="middle" class="participant">native-sim firmware</text>
+  <rect x="915" y="260" width="200" height="45" rx="8" fill="#fff" stroke="#94a3b8"/><text x="1015" y="288" text-anchor="middle" class="participant">RelayBehavior model</text>
+  <rect x="1185" y="260" width="205" height="45" rx="8" fill="#fff" stroke="#94a3b8"/><text x="1287" y="288" text-anchor="middle" class="participant">Dashboard state</text>
+  <path class="lifeline" d="M165 305V590M445 305V590M735 305V590M1015 305V590M1287 305V590"/>
+  <text x="730" y="338" text-anchor="middle" class="msg">1 · Dashboard → adapter: input/relay_error_configuration JSON, relay1…relay6 modes</text><path class="message" d="M165 350H445"/>
+  <text x="730" y="380" text-anchor="middle" class="msg">2 · Adapter validates configuration and calls RelayBehavior.configure() (model has no MQTT/dashboard access)</text><path class="message" d="M445 392H1015"/>
+  <text x="730" y="422" text-anchor="middle" class="msg">3 · CANopen over UDP-CAN → CO_OD → firmware GPIO; GPIO snapshots arrive at adapter over UDP 46006</text><path class="message" d="M735 434H445"/>
+  <text x="730" y="464" text-anchor="middle" class="msg">4 · Adapter calls RelayBehavior.update(commanded relays), preserving raw firmware GPIO/CO_OD state</text><path class="message" d="M445 476H1015"/>
+  <text x="730" y="508" text-anchor="middle" class="msg">5 · Adapter publishes raw GPIO separately and effective state/relay/{1…6}/contact via MQTT</text><path class="back" d="M1015 520H1287"/>
+  <text x="730" y="570" text-anchor="middle" class="small">Only the adapter talks to Dashboard/MQTT. Model state is independent of firmware and dashboard transport.</text>
+
+  <rect x="35" y="640" width="1390" height="405" class="panel" fill="#ecfdf5" stroke="#4ade80"/>
+  <text x="730" y="674" text-anchor="middle" class="head">QEMU / QMP · relay-bank QOM device</text>
+  <rect x="65" y="690" width="200" height="45" rx="8" fill="#fff" stroke="#94a3b8"/><text x="165" y="718" text-anchor="middle" class="participant">Python test / CAN client</text>
+  <rect x="335" y="690" width="220" height="45" rx="8" fill="#fff" stroke="#94a3b8"/><text x="445" y="718" text-anchor="middle" class="participant">UDP-CAN gateway</text>
+  <rect x="625" y="690" width="220" height="45" rx="8" fill="#fff" stroke="#94a3b8"/><text x="735" y="718" text-anchor="middle" class="participant">QEMU firmware / CO_OD</text>
+  <rect x="915" y="690" width="200" height="45" rx="8" fill="#fff" stroke="#94a3b8"/><text x="1015" y="718" text-anchor="middle" class="participant">PCF8575</text>
+  <rect x="1185" y="690" width="205" height="45" rx="8" fill="#fff" stroke="#94a3b8"/><text x="1287" y="718" text-anchor="middle" class="participant">QMP relay model</text>
+  <path class="lifeline" d="M165 735V1020M445 735V1020M735 735V1020M1015 735V1020M1287 735V1020"/>
+  <text x="730" y="768" text-anchor="middle" class="msg">1 · CANopen SDO/RPDO command → firmware CO_OD → six relay outputs</text><path class="message" d="M165 780H735"/>
+  <text x="730" y="810" text-anchor="middle" class="msg">2 · Firmware drives mapped PCF8575 pins [2,1,0,5,4,3] according to commanded outputs</text><path class="message" d="M735 822H1015"/>
+  <text x="730" y="852" text-anchor="middle" class="msg">3 · Python adapter configures gartennode-relaismodul-relay-bank through QMP</text><path class="message" d="M165 864H1287"/>
+  <text x="730" y="894" text-anchor="middle" class="msg">4 · QEMU relay-bank reads PCF8575 latch, applies independent fault modes and exposes contact-state-1…6</text><path class="message" d="M1015 906H1287"/>
+  <text x="730" y="936" text-anchor="middle" class="msg">5 · Test reads modeled contacts via QMP; firmware output latch and CANopen values remain unchanged</text><path class="back" d="M1287 948H165"/>
+  <text x="730" y="1000" text-anchor="middle" class="small">QEMU test device is installed into the shared QEMU source tree using testbed/qemu_device/install-qemu-device.sh.</text>
+  <text x="730" y="1100" text-anchor="middle" class="small">Per-relay error injection supports all six relays independently. Unspecified relays default to Normal.</text>
+  <text x="730" y="1128" text-anchor="middle" class="small">Functional simulation only; not a safety model or approval for switching mains loads.</text>
+</svg>

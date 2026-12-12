@@ -1,0 +1,15 @@
+{
+  "name": "relaismodul",
+  "node_id": 11,
+  "pcf8575": {
+    "qmp_path": "/machine/peripheral/pcf8575",
+    "output_channels": {
+      "relay1": 2,
+      "relay2": 1,
+      "relay3": 0,
+      "relay4": 5,
+      "relay5": 4,
+      "relay6": 3
+    }
+  }
+}
